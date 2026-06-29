@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cumulative GPA Calculator</title>
+
+<style>
+:root{
+  --main:#19c8fa;
+  --dark:#0b1c22;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+}
+
+.box{
+  background:rgba(0,0,0,0.85);
+  padding:25px;
+  width:100%;
+  max-width:650px;
+  border-radius:15px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+}
+
+h2{
+  text-align:center;
+  color:var(--main);
+  margin-bottom:20px;
+}
+
+.inputs{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:15px;
+}
+
+label{
+  font-size:13px;
+  color:#aeefff;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  background:transparent;
+  border:none;
+  border-bottom:2px solid var(--main);
+  color:white;
+}
+
+input:focus{
+  outline:none;
+  border-color:#fff;
+}
+
+button{
+  margin-top:15px;
+  padding:10px;
+  background:var(--main);
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#aeefff;
+}
+
+table{
+  width:100%;
+  margin-top:20px;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+th,td{
+  border-bottom:1px solid #444;
+  padding:8px;
+  text-align:center;
+}
+
+th{
+  color:var(--main);
+}
+
+.delete{
+  color:#ff6b6b;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.result{
+  margin-top:20px;
+  text-align:center;
+  font-size:18px;
+}
+
+.footer{
+  margin-top:15px;
+  text-align:center;
+  font-size:12px;
+  opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Cumulative GPA Calculator</h2>
+
+  <div class="inputs">
+    <div>
+      <label>Student Degree</label>
+      <input type="number" id="degree" placeholder="85">
+    </div>
+    <div>
+      <label>Total Degree</label>
+      <input type="number" id="total" placeholder="100">
+    </div>
+    <div>
+      <label>Credit Hours</label>
+      <input type="number" id="hours" placeholder="3">
+    </div>
+  </div>
+
+  <button onclick="addCourse()">Add Course</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Percent</th>
+        <th>Grade</th>
+        <th>GPA</th>
+        <th>Hours</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="courses"></tbody>
+  </table>
+
+  <div class="result">
+    <p id="cgpa">Cumulative GPA: 0.00</p>
+  </div>
+
+  <div class="footer">
+    © 2025 Mohamed Karam Shokr
+  </div>
+</div>
+
+<script>
+let courses = [];
+
+function gradeFromPercent(p){
+  if(p>=95) return ["A+",4.0];
+  if(p>=90) return ["A",3.7];
+  if(p>=85) return ["A-",3.4];
+  if(p>=80) return ["B+",3.0];
+  if(p>=75) return ["B",2.7];
+  if(p>=70) return ["C+",2.4];
+  if(p>=65) return ["C",2.0];
+  if(p>=60) return ["D+",1.5];
+  if(p>=55) return ["D",1.0];
+  if(p>=50) return ["D-",0.7];
+  return ["F",0.0];
+}
+
+function addCourse(){
+  const d = Number(degree.value);
+  const t = Number(total.value);
+  const h = Number(hours.value);
+
+  if(!d || !t || !h || d>t){
+    alert("Please enter valid data");
+    return;
+  }
+
+  const percent = (d/t)*100;
+  const [grade,gpa] = gradeFromPercent(percent);
+
+  courses.push({percent,grade,gpa,hours:h});
+  render();
+}
+
+function render(){
+  const tbody = document.getElementById("courses");
+  tbody.innerHTML="";
+
+  let totalPoints=0, totalHours=0;
+
+  courses.forEach((c,i)=>{
+    totalPoints += c.gpa * c.hours;
+    totalHours += c.hours;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${i+1}</td>
+        <td>${c.percent.toFixed(2)}%</td>
+        <td>${c.grade}</td>
+        <td>${c.gpa.toFixed(2)}</td>
+        <td>${c.hours}</td>
+        <td class="delete" onclick="removeCourse(${i})">✖</td>
+      </tr>
+    `;
+  });
+
+  const cgpa = totalHours ? (totalPoints/totalHours) : 0;
+  document.getElementById("cgpa").textContent =
+    `Cumulative GPA: ${cgpa.toFixed(2)}`;
+}
+
+function removeCourse(i){
+  courses.splice(i,1);
+  render();
+}
+</script>
+
+</body>
+</html>
